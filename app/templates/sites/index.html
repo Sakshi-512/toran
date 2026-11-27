@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% macro picture(img, cls) -%}
+{% if img.label %}<div class="photo">{% endif %}<img class="{{ cls }}" src="{{ img.src }}"{% if img.srcset %} srcset="{{ img.srcset }}" sizes="(min-width: 900px) 520px, 100vw"{% endif %} width="{{ img.width }}" height="{{ img.height }}" alt="{{ img.alt }}"{% if img.lazy %} loading="lazy" decoding="async"{% endif %}>
+{%- if img.label %}<span class="photo-label" aria-hidden="true">{{ img.label }}</span></div>{% endif %}
+{%- endmacro %}
+{% macro section_head(overline, heading, id) -%}
+<p class="overline">{{ overline }}</p>
+<h2 id="{{ id }}">{{ heading }}</h2>
+{%- endmacro %}
+{% macro badge_block() -%}
+      {% if badges %}
+      <ul class="badges">{% for b in badges %}<li class="chip">{{ icon(b.icon, 16) }}<span>{{ b.text }}</span></li>{% endfor %}</ul>
+      {% endif %}
+{%- endmacro %}
+{% macro cta_block() -%}
+      {% if cta %}
+      <div class="cta">
+        {% if cta.wa_href %}<a class="btn btn-main" href="{{ cta.wa_href }}"{% if not is_sample %} rel="noopener"{% endif %}>{{ icon("chat", 20) }}{{ cta.wa_label }}</a>{% endif %}
+        {% if cta.call_href %}<a class="btn btn-call" href="{{ cta.call_href }}">{{ icon("phone", 20) }}{{ cta.call_label }}</a>{% endif %}
+      </div>
+      {% endif %}
+{%- endmacro %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid{% if hero %} has-photo{% else %} no-photo{% endif %}{% if layout.photo_after_text %} photo-after{% endif %}">
+    {% if hero %}<div class="hero-media">{{ picture(hero, "hero-img") }}</div>{% endif %}
+    <div class="hero-text">
+      <p class="overline">{{ tagline }}</p>
+      <h1>{{ name }}</h1>
+      {% if layout.main_button_first %}
+{{ cta_block() }}
+{{ badge_block() }}
+      {% else %}
+{{ badge_block() }}
+{{ cta_block() }}
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% for section in layout.section_order %}
+{% if section == 'menu' %}
+{% if products %}
+<section class="menu" aria-labelledby="menu-title">
+  <div class="wrap">
+    {{ section_head(menu_overline, menu_title, "menu-title") }}
+    <ul class="items">
+      {% for p in products %}
+      <li class="item{% if p.image %} has-image{% endif %}">
+        {% if p.image %}{{ picture(p.image, "item-img") }}{% endif %}
+        <div class="item-body">
+          {% if p.single_price %}
+          <div class="item-title"><h3{% if p.original %} data-translated{% endif %}>{{ p.name }}</h3><p class="single"><span class="price">{{ p.single_price }}</span>{% if p.unit_suffix %} <span class="unit">{{ p.unit_suffix }}</span>{% endif %}</p></div>
+          {% else %}
+          <h3{% if p.original %} data-translated{% endif %}>{{ p.name }}</h3>
+          {% endif %}
+          {% if p.original %}<p class="original">{{ p.original }}</p>{% endif %}
+          {% if p.notes %}<p class="notes">{{ p.notes }}</p>{% endif %}
+          {% if p.options %}
+          <dl class="prices">
+            {% for label, price in p.options %}<div class="row"><dt>{{ label }}</dt><dd class="price">{{ price }}</dd></div>{% endfor %}
+          </dl>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+{% elif section == 'howto' %}
+{% if steps %}
+<section class="howto" aria-labelledby="howto-title">
+  <div class="wrap">
+    {{ section_head(howto_title, t('site.howto_heading'), "howto-title") }}
+    <ol class="steps">{% for s in steps %}<li>{{ s }}</li>{% endfor %}</ol>
+  </div>
+</section>
+{% endif %}
+{% elif section == 'policy' %}
+{% if policy %}
+<section class="policy" aria-labelledby="policy-title">
+  <div class="wrap">
+    {{ section_head(t('site.overline_policy'), t('site.policy_heading'), "policy-title") }}
+    <p class="policy-text">{{ policy }}</p>
+  </div>
+</section>
+{% endif %}
+{% elif section == 'areas' %}
+{% if areas %}
+<section class="areas" aria-labelledby="areas-title">
+  <div class="wrap">
+    {{ section_head(areas_overline, area_title, "areas-title") }}
+    <ul class="area-list">{% for a in areas %}<li class="chip">{{ icon("pin", 16) }}<span>{{ a }}</span></li>{% endfor %}</ul>
+  </div>
+</section>
+{% endif %}
+{% elif section == 'contact' %}
+{% if phone_text or area %}
+<section class="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    {{ section_head(t('site.contact_title'), t('site.contact_heading'), "contact-title") }}
+    <dl class="contact-list">
+      {% if phone_text %}<div class="row"><dt>{{ t('site.contact_phone') }}</dt><dd>{% if phone_href %}<a href="{{ phone_href }}">{{ phone_text }}</a>{% else %}{{ phone_text }}{% endif %}</dd></div>{% endif %}
+      {% if area %}<div class="row"><dt>{{ t('site.contact_area') }}</dt><dd>{{ area }}</dd></div>{% endif %}
+    </dl>
+  </div>
+</section>
+{% endif %}
+{% endif %}
+{% endfor %}
+
+<section class="enquiry" aria-labelledby="enquiry-title">
+  <div class="wrap">
+    {{ section_head(t('site.overline_enquiry'), t('site.enquiry_title'), "enquiry-title") }}
+    <!--enquiry-form-->
+    <form method="post" action="{{ enquiry_url }}">
+      <input type="hidden" name="lang" value="{{ lang }}">
+      <label for="enq-name">{{ t('site.enquiry_name') }}</label>
+      <input id="enq-name" name="name" required maxlength="{{ enquiry_max.name }}" autocomplete="name" enterkeyhint="next">
+      <label for="enq-phone">{{ t('site.enquiry_phone') }}</label>
+      <input id="enq-phone" name="phone" type="tel" maxlength="{{ enquiry_max.phone }}" autocomplete="tel" inputmode="tel" enterkeyhint="next" pattern="{{ enquiry_phone_pattern }}" title="{{ t('site.enquiry_phone_title') }}" aria-describedby="enq-phone-hint">
+      <p class="enquiry-hint" id="enq-phone-hint">{{ t('site.enquiry_phone_hint') }}</p>
+      <label for="enq-message">{{ t('site.enquiry_message') }}</label>
+      <textarea id="enq-message" name="message" required maxlength="{{ enquiry_max.message }}" rows="4" aria-describedby="enq-message-hint"></textarea>
+      <p class="enquiry-hint" id="enq-message-hint">{{ t('site.enquiry_message_hint') }}</p>
+      <div class="trap" aria-hidden="true">
+        <label for="enq-website">{{ t('site.enquiry_trap') }}</label>
+        <input id="enq-website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+      <button class="btn btn-main" type="submit">{{ t('site.enquiry_send') }}</button>
+    </form>
+    <p class="enquiry-note">{{ t('site.enquiry_note', app_name=app_name) }}</p>
+    <!--/enquiry-form-->
+  </div>
+</section>
+{% endblock %}
+{% block footer_extra %}
+{% if products %}<p>{{ t('site.prices_updated', date=updated) }}</p>{% endif %}
+{% endblock %}

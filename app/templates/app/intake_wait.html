@@ -1,0 +1,19 @@
+{% extends "app/base.html" %}
+{% from "app/_auto_refresh.html" import auto_refresh with context %}
+{% from "app/_waiting.html" import waiting with context %}
+{% block head %}{% if status in ('queued', 'processing') %}{{ auto_refresh(3) }}{% endif %}{% endblock %}
+{% block title %}{{ t('wait.title', lang) }} · {{ app_name }}{% endblock %}
+{% block content %}
+{% if status == 'failed' %}
+<h1>{{ t('wait.failed_title', lang) }}</h1>
+<p class="notice-error" role="alert">{{ t(error_key or 'intake.extract_failed', lang) }}</p>
+<p><a class="button" href="/start">{{ t('wait.try_again', lang) }}</a></p>
+{% else %}
+<h1>{{ t('wait.title', lang) }}</h1>
+{{ waiting(t('wait.' ~ status, lang), 'intake', steps=[
+  (t('wait.step_received', lang), 'done'),
+  (t('wait.step_reading', lang), 'current' if status == 'processing' else 'next'),
+  (t('wait.step_check', lang), 'next')], late='intake') }}
+<p class="muted">{{ t('wait.hint', lang) }}</p>
+{% endif %}
+{% endblock %}

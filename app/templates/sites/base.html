@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ name }}{% endblock %}</title>
+  <meta name="description" content="{{ tagline }}">
+  <meta name="theme-color" content="{{ theme.background }}">
+  {% if is_sample %}<meta name="robots" content="noindex">{% endif %}
+  <link rel="canonical" href="{{ canonical }}">
+  {% for code, href in alternates %}<link rel="alternate" hreflang="{{ code }}" href="{{ href }}">
+  {% endfor %}<link rel="alternate" hreflang="x-default" href="{{ alternates[0][1] }}">
+  <link rel="preload" href="{{ preload_href }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ css_href }}">
+</head>
+<body class="theme-{{ theme.name }}{% if layout and layout.large_buttons %} big-buttons{% endif %}">
+  <a class="skip" href="#main">{{ t('site.skip') }}</a>
+  {% if is_sample %}
+  <p class="notice" id="sample-note"><span class="sample-badge">{{ t('label.sample') }}</span> {{ t('site.sample_note') }}</p>
+  {% endif %}
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="monogram" href="{{ home_href }}" aria-label="{{ name }}"><span class="monogram-mark" aria-hidden="true">{{ monogram }}</span><span class="brand-name" aria-hidden="true">{{ name }}</span></a>
+      <nav class="langs" aria-label="{{ t('site.lang_switch_label') }}">
+        {% for l in languages %}<a href="{{ l.href }}" lang="{{ l.code }}" hreflang="{{ l.code }}"{% if l.current %} aria-current="page" class="current"{% endif %}>{{ l.label }}</a>{% endfor %}
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-id">
+        <p class="footer-name">{{ name }}</p>
+        {% if area %}<p class="footer-area">{{ area }}</p>{% endif %}
+      </div>
+      <nav class="footer-langs" aria-label="{{ t('site.lang_switch_label') }}">
+        {% for l in languages %}<a href="{{ l.href }}" lang="{{ l.code }}" hreflang="{{ l.code }}"{% if l.current %} aria-current="page"{% endif %}>{{ l.label }}</a>{% endfor %}
+      </nav>
+      <div class="footer-meta">
+        {% block footer_extra %}{% endblock %}
+        <p>{{ t('site.made_with', app_name=app_name) }} · <a href="{{ privacy_href }}">{{ t('site.privacy') }}</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

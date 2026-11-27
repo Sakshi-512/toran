@@ -1,0 +1,32 @@
+{% extends "app/base.html" %}
+{% block title %}{{ t('publish.title', lang) }} · {{ business.display_name }}{% endblock %}
+{% block content %}
+<h1>{{ t('publish.title', lang) }}</h1>
+<p>{{ t('publish.intro', lang) }}</p>
+<p class="secret-value">{{ site_url }}</p>
+{% if latest_draft_run %}{% set s = summaries[latest_draft_run.id] %}
+<p class="score-total"><strong>{{ s.headline(lang) }}</strong></p>
+{% if s.sentence(lang) %}<p>{{ s.sentence(lang) }}</p>{% endif %}
+<p><a class="text-link" href="/owner/score/{{ latest_draft_run.id }}">{{ t('owner.see_report', lang) }}</a></p>{% endif %}
+{% if business.is_sample %}<p class="notice">{{ t('publish.sample_note', lang) }}</p>{% endif %}
+{% if agent_changes %}
+<section class="card">
+  <h2>{{ t('agent.changes_title', lang) }}</h2>
+  <ul class="good-list">{% for c in agent_changes %}<li>{{ c }}</li>{% endfor %}</ul>
+  <p class="muted">{{ t('agent.changes_note', lang) }}</p>
+</section>
+{% endif %}
+<p><a class="button secondary" href="/owner/preview/{% if lang != 'en' %}{{ lang }}/{% endif %}" target="_blank" rel="noopener">{{ t('owner.preview', lang) }}</a></p>
+{% if needs_phone %}
+<p class="notice-error" role="alert">{{ t('phone.missing_owner', lang) }}</p>
+<div class="cta-row">
+  <a class="button" href="/owner/details#phone">{{ t('phone.add_now', lang) }}</a>
+  <a class="button secondary" href="/owner">{{ t('publish.no', lang) }}</a>
+</div>
+{% else %}
+<div class="cta-row">
+  <form method="post" action="/owner/publish"><input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}"><input type="hidden" name="draft_hash" value="{{ draft_hash }}"><button class="button" type="submit" data-once="{{ t('busy.publishing', lang) }}">{{ t('publish.yes', lang) }}</button></form>
+  <a class="button secondary" href="/owner">{{ t('publish.no', lang) }}</a>
+</div>
+{% endif %}
+{% endblock %}

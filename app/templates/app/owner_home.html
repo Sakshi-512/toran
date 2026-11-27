@@ -1,0 +1,211 @@
+{% extends "app/base.html" %}
+{% from "app/_auto_refresh.html" import auto_refresh with context %}
+{% from "app/_waiting.html" import waiting with context %}
+{% block head %}{% if (scoring and scoring.state != "failed") or (agent and agent.state in ('queued', 'running')) or (domains_lookup and domains_lookup.status == 'running') %}{{ auto_refresh(5) }}{% endif %}{% endblock %}
+{% block title %}{{ business.display_name }} · {{ app_name }}{% endblock %}
+{% block content %}
+<h1>{{ business.display_name }} <span class="status status-{{ business.status }}">{{ t('owner.status.' ~ business.status, lang) }}</span></h1>
+{% if business.is_sample %}<p class="notice">{{ t('publish.sample_note', lang) }}</p>{% endif %}
+
+<section class="card" id="site">
+  <h2>{{ t('owner.your_site', lang) }}</h2>
+  {% if business.status == 'live' %}<p class="notice-ok">{{ t('owner.status_live_note', lang) }} <a href="{{ site_url }}">{{ site_url }}</a></p>
+  {% elif business.status == 'offline' %}<p class="notice-error">{{ t('owner.status_offline_note', lang) }}</p>
+  {% elif has_draft and latest_draft_run and not scoring %}<p class="notice-ok">{{ t('owner.status_draft_ready', lang) }}</p>
+  {% else %}<p class="notice-ok">{{ t('owner.status_draft', lang) }}</p>{% endif %}
+  {% if needs_phone %}<div class="notice-error" role="alert"><p>{{ t('phone.missing_owner', lang) }}</p><a class="text-link" href="/owner/details#phone">{{ t('phone.add_now', lang) }}</a></div>{% endif %}
+
+  {% if scoring %}
+  {% if scoring.state == 'failed' %}<p class="progress" role="status" aria-live="polite">{{ t('owner.score_failed', lang) }}</p>
+  {% else %}{{ waiting(scoring.text, 'score', steps=[
+    (t('wait.step_built', lang), 'done'), (t('wait.step_testing', lang), 'current'), (t('wait.step_score', lang), 'next')],
+    can_leave=True) }}{% endif %}
+  {% elif latest_draft_run %}{% set s = summaries[latest_draft_run.id] %}
+  <p class="score-total"><strong>{{ s.headline(lang) }}</strong></p>
+  {% if s.sentence(lang) %}<p>{{ s.sentence(lang) }}</p>{% endif %}
+  <p><a class="text-link" href="/owner/score/{{ latest_draft_run.id }}">{{ t('owner.see_report', lang) }}</a></p>
+  {% endif %}
+
+  {% if has_draft %}<p class="primary-action"><a class="button big-cta" href="/owner/publish">{{ t('owner.publish', lang) }}</a></p>{% endif %}
+  <div class="action-grid">
+    {% if has_draft %}<a class="button secondary" href="/owner/preview/{% if lang != 'en' %}{{ lang }}/{% endif %}" target="_blank" rel="noopener">{{ t('owner.preview', lang) }}</a>{% endif %}
+    <a class="button secondary" href="/owner/styles">{{ t('owner.styles', lang) }}</a>
+    <a class="button secondary" href="/owner/details">{{ t('details.title', lang) }}</a>
+    <a class="button secondary" href="/owner/menu">{{ t('menu.title', lang) }}</a>
+    <form method="post" action="/owner/draft"><input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}"><button class="button secondary" data-once="{{ t('busy.working', lang) }}">{{ t('owner.rebuild', lang) }}</button></form>
+  </div>
+  {% if live %}
+  <div class="action-grid live-actions">
+    <form method="post" action="/owner/undo"><input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}"><button class="button secondary" data-once="{{ t('busy.working', lang) }}">{{ t('owner.undo', lang) }}</button></form>
+    {% if business.status == 'live' %}
+    <form method="post" action="/owner/offline"><input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}"><button class="button secondary" data-once="{{ t('busy.working', lang) }}">{{ t('owner.offline', lang) }}</button></form>
+    {% else %}
+    <form method="post" action="/owner/online"><input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}"><button class="button secondary" data-once="{{ t('busy.working', lang) }}">{{ t('owner.online', lang) }}</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if runs %}
+  <h3>{{ t('owner.history', lang) }}</h3>
+  <ul class="history">{% for r in runs %}<li><a href="/owner/score/{{ r.id }}">{{ r.created_at.strftime('%d/%m %H:%M') }} · {{ t('owner.kind.' ~ r.site_kind, lang) }} · {{ summaries[r.id].headline(lang) }}</a></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+<section class="card" id="agent">
+  <h2>{{ t('agent.title', lang) }}</h2>
+  {% if agent_error %}<p class="notice-error" role="alert">{{ t(agent_error, lang) }}</p>{% endif %}
+  {% if agent and agent.state in ('queued', 'running') %}
+  {{ waiting(agent.progress, 'agent', can_leave=True) }}
+  {% elif agent %}
+  {% include "app/_agent_summary.html" %}
+  {% else %}
+  <p>{{ t('agent.intro', lang) }}</p>
+  {% endif %}
+  {% if agent %}<p><a class="text-link" href="/owner/agent/{{ agent.run.id }}">{{ t('agent.see_thinking', lang) }}</a></p>{% endif %}
+  {% if can_improve %}
+  <form method="post" action="/owner/agent"><input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}"><button class="button{% if agent %} secondary{% endif %}" data-once="{{ t('busy.working', lang) }}">{{ t('agent.start', lang) }}</button></form>
+  {% endif %}
+</section>
+{% if questions %}
+<section class="card questions" id="questions">
+  <h2>{{ t('agent.questions_title', lang) }}</h2>
+  {% for q in questions %}
+  <div class="question">
+    {% if q.topic == 'photos' %}
+    <p>{{ t('agent.question.photos', lang) }}</p>
+    <div class="cta-row"><a class="button secondary" href="#photos">{{ t('agent.add_photos', lang) }}</a>
+    {% else %}
+    <form class="form" method="post" action="/owner/questions/{{ q.id }}">
+      <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}">
+      <label for="q{{ q.id }}">{{ t('agent.question.' ~ q.topic, lang) }}</label>
+      <p class="muted">{{ t('agent.hint.' ~ q.topic, lang) }}</p>
+      <textarea id="q{{ q.id }}" name="answer" rows="3" maxlength="{{ ANSWER_LIMITS.get(q.topic, 600) }}" required></textarea>
+      <button class="button" type="submit">{{ t('agent.answer_next', lang) }}</button>
+    </form>
+    <div class="cta-row">
+    {% endif %}
+      <form method="post" action="/owner/questions/{{ q.id }}/dismiss"><input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}"><button class="button secondary">{{ t('agent.not_now', lang) }}</button></form>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% if error_key %}<p class="notice-error" role="alert">{{ t(error_key, lang) }}</p>{% endif %}
+<section class="card">
+  <h2>{{ t('owner.details', lang) }}</h2>
+  <p>{{ t('confirm.type.' ~ business.business_type, lang) }}{% if profile.area %} · {{ profile.area }}{% endif %}</p>
+  {% if profile.phone %}<p>{{ profile.phone }}</p>{% endif %}
+  <ul>{% for p in profile.products %}<li>{{ p.name }}{% for o in p.options %} · {{ o.label }} ₹{{ o.price }}{% endfor %}</li>{% endfor %}</ul>
+</section>
+<section class="card" id="enquiries">
+  <h2>{{ t('owner.enquiries', lang) }}</h2>
+  {% if not enquiries %}<p class="muted">{{ t('owner.no_enquiries', lang) }}</p>{% endif %}
+  <ul class="inbox">
+    {% for e in enquiries %}
+    <li class="enquiry-item">
+      <p><strong>{{ e.name }}</strong> <span class="muted">· {{ e.when }}</span></p>
+      {% if e.phone %}<p><a class="tel" href="tel:{{ e.phone }}">{{ e.phone }}</a></p>{% endif %}
+      <p class="message">{{ e.message }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if more_enquiries %}<p><a class="text-link" href="/owner?enquiries=all#enquiries">{{ t('owner.older_enquiries', lang) }}</a></p>{% endif %}
+</section>
+
+<section class="card" id="photos">
+  <h2>{{ t('owner.photos', lang) }}</h2>
+  {% if not photos %}<p class="muted">{{ t('owner.no_photos', lang) }}</p>{% endif %}
+  <div class="photo-grid">
+  {% for ph in photos %}
+    <figure>
+      <img src="/owner/photos/{{ ph.id }}" alt="{{ t('site.photo_alt', lang, subject=ph.subject or business.display_name) }}" width="240" height="180" loading="lazy">
+      <figcaption>
+        {% if ph.is_main %}<strong>{{ t('owner.main', lang) }}</strong>{% else %}
+        <form method="post" action="/owner/photos/{{ ph.id }}"><input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}"><button class="button secondary" name="action" value="main">{{ t('owner.make_main', lang) }}</button></form>{% endif %}
+        <form method="post" action="/owner/photos/{{ ph.id }}"><input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}">
+          <label for="s{{ ph.id }}">{{ t('owner.shows', lang) }}</label>
+          <select id="s{{ ph.id }}" name="subject"><option value="">{{ t('owner.shows_business', lang) }}</option>{% for n in product_names %}<option value="{{ n }}"{% if ph.subject == n %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+          <button class="button secondary" name="action" value="subject">{{ t('owner.save', lang) }}</button></form>
+        <form method="post" action="/owner/photos/{{ ph.id }}"><input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}"><button class="button secondary" name="action" value="delete">{{ t('owner.delete', lang) }}</button></form>
+      </figcaption>
+    </figure>
+  {% endfor %}
+  </div>
+  <form class="form" method="post" action="/owner/photos" enctype="multipart/form-data">
+    <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}">
+    <label for="more-photos">{{ t('owner.add_photos', lang) }}</label>
+    <input id="more-photos" type="file" name="photos" accept="image/*" multiple>
+    <button class="button" type="submit">{{ t('owner.add_photos', lang) }}</button>
+  </form>
+</section>
+<section class="card" id="domains">
+  <h2>{{ t('domains.title', lang) }}</h2>
+  {% if domains_error %}<p class="notice-error" role="alert">{{ t(domains_error, lang) }}</p>{% endif %}
+  {% if domains_request %}
+  <p class="notice-ok" role="status">{{ t('domains.requested', lang, domain=domains_request.domain) }}</p>
+  <p>{{ t('domains.we_set_up', lang) }}</p>
+  {% elif not domains_available %}
+  <p class="muted">{{ t('domains.unavailable', lang) }}</p>
+  {% elif domains_lookup and domains_lookup.status == 'running' %}
+  {{ waiting(t('domains.checking', lang), 'domains', can_leave=True) }}
+  {% elif domains_lookup and domains_lookup.status in ('unavailable', 'timed_out') %}
+  <p class="muted">{{ t('domains.unavailable', lang) }}</p>
+  {% if domains_lookup.status == 'timed_out' %}
+  <form method="post" action="/owner/domains"><input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}"><button class="button secondary" data-once="{{ t('busy.working', lang) }}">{{ t('domains.find', lang) }}</button></form>
+  {% endif %}
+  {% elif domains_lookup %}
+  {% if domains_offers %}
+  <p>{{ t('domains.intro_found', lang) }}</p>
+  <ul class="domain-list">
+    {% for o in domains_offers %}
+    <li class="domain-item">
+      <p class="domain-name">{{ o.domain }}</p>
+      <p>{{ t('domains.price', lang, usd='%.2f'|format(o.price_usd), inr=o.inr) }} <span class="muted">· {{ t('domains.before_tax', lang) }}</span></p>
+      <form method="post" action="/owner/domains/request"><input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}"><input type="hidden" name="domain" value="{{ o.domain }}"><button class="button secondary" data-once="{{ t('busy.sending', lang) }}">{{ t('domains.want', lang) }}</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">{{ t('domains.none_free', lang) }}</p>{% endif %}
+  <p class="muted">{{ t('domains.how_it_works', lang) }}</p>
+  {% else %}
+  <p>{{ t('domains.intro', lang) }}</p>
+  <form method="post" action="/owner/domains"><input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}"><button class="button" data-once="{{ t('busy.working', lang) }}">{{ t('domains.find', lang) }}</button></form>
+  <p class="muted">{{ t('domains.how_it_works', lang) }}</p>
+  {% endif %}
+  {% if domains_calls %}
+  <details class="judge">
+    <summary>{{ t('domains.thinking', lang) }}</summary>
+    {% for c in domains_calls %}
+    <div class="tool-call{% if not c.ok %} rejected{% endif %}">
+      {% if c.step == 'claude_suggest' %}
+      <p><code>{{ c.tool }}</code> · {{ t('domains.claude_names', lang) }}: {{ c.detail.names|join(', ') }}</p>
+      {% else %}
+      <p><code>{{ c.tool }}</code> · {{ c.detail.domain }} · {% if c.detail.error %}{{ t('domains.call_failed', lang) }}{% elif c.detail.available %}{{ t('domains.free', lang) }}{% if c.detail.price_usd is not none %}, ${{ '%.2f'|format(c.detail.price_usd) }}{% endif %}{% else %}{{ t('domains.taken', lang) }}{% endif %}</p>
+      <pre>{{ c.detail.command }}</pre>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </details>
+  {% endif %}
+</section>
+{% if not business.is_sample %}
+<section class="card" id="gallery">
+  <h2>{{ t('gallery.owner_title', lang) }}</h2>
+  <p>{{ t('gallery.owner_intro', lang) }}</p>
+  <form method="post" action="/owner/gallery">
+    <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}">
+    {% if business.gallery_opt_in %}
+    <p class="notice-ok">{{ t('gallery.owner_on', lang) }}</p>
+    <button class="button secondary" name="show" value="no">{{ t('gallery.owner_stop', lang) }}</button>
+    {% else %}
+    <button class="button secondary" name="show" value="yes">{{ t('gallery.owner_start', lang) }}</button>
+    {% endif %}
+  </form>
+</section>
+{% endif %}
+<section class="card danger-zone" id="delete">
+  <h2>{{ t('delete.title', lang) }}</h2>
+  <p>{{ t('delete.intro', lang) }}</p>
+  <p><a class="button danger" href="/owner/delete">{{ t('delete.start', lang) }}</a></p>
+</section>
+<form method="post" action="/owner/logout"><input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}"><button class="button secondary">{{ t('owner.logout', lang) }}</button></form>
+{% endblock %}

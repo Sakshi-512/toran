@@ -1,0 +1,35 @@
+.env
+.DS_Store
+voice_notes/
+__pycache__/
+.venv/
+data/
+backups/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.db
+*.db-wal
+*.db-shm
+# Real cases, voice notes, photos and reports must never be committed (the repo is public).
+evals/private/
+evals/reports/
+uploads/
+
+# Secrets: environment files, keys, certificates and credentials
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ecdsa*
+id_ed25519*
+*credentials*.json
+*secret*.json
+secrets/
+.netrc
+*.sqlite
+*.sqlite3

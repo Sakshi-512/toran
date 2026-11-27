@@ -1,0 +1,7 @@
+{% extends "app/base.html" %}
+{% block title %}{{ t('score.title', lang) }} · {{ app_name }}{% endblock %}
+{% block content %}
+<p class="muted">{{ business.display_name }}{% if business.is_sample %} · {{ t('label.sample', lang) }}{% endif %} · {{ run.url }}</p>
+<h1>{{ t('score.title', lang) }}</h1>
+{% with screenshot_url='/dev/score/run/' ~ run.id ~ '/screenshot.png', show_cost=True %}{% include "app/_score_report.html" %}{% endwith %}
+{% endblock %}
