@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="icon" href="{{ static_url('icons/favicon.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ static_url('icons/favicon.ico') }}" sizes="32x32">
+  <link rel="apple-touch-icon" href="{{ static_url('icons/apple-touch-icon.png') }}">
+  <meta name="theme-color" content="#4A0E20">
   <link rel="stylesheet" href="{{ static_url('app.css') }}">
   <script src="{{ static_url('once.js') }}" defer></script>
   <script src="{{ static_url('wait.js') }}" defer></script>
