@@ -148,6 +148,48 @@ def test_fields_check_live_and_never_drop_text(
     assert not problems, "\n".join(problems)
 
 
+def test_phone_typing_stops_at_the_limit_but_a_paste_stays_whole(
+    browser: Browser, client: TestClient, engine: Engine
+) -> None:
+    """Typing cannot go past 16 characters (the longest valid number: + and 15 digits). A pasted
+    longer number is kept whole and gets the error instead of being cut off silently."""
+    token = _confirm_url(client, engine)
+    with live_server() as port:
+        page = browser.new_page()
+        page.goto(f"http://localhost:{port}/start/{token}/confirm")
+        page.fill("#f-phone", "")
+        page.focus("#f-phone")
+        page.keyboard.type("899990999000009099123456")
+        assert page.input_value("#f-phone") == "8999909990000090"  # 16 characters, no more
+        page.fill("#f-phone", "")
+        page.focus("#f-phone")
+        page.keyboard.type("98765 43210")  # a normal formatted number still types in full
+        assert page.input_value("#f-phone") == "98765 43210"
+        _set(page, "#f-phone", "899990999000009099123456")  # a paste is not cut off
+        _blur(page)
+        assert page.input_value("#f-phone") == "899990999000009099123456"
+        assert _msg(page, "phone")
+        page.close()
+
+
+def test_a_row_being_removed_is_not_checked(
+    browser: Browser, client: TestClient, engine: Engine
+) -> None:
+    """A size with no price is flagged; its trash icon hides the row and clears the flag."""
+    token = _confirm_url(client, engine)
+    with live_server() as port:
+        page = browser.new_page()
+        page.goto(f"http://localhost:{port}/start/{token}/confirm")
+        _set(page, 'input[name="p0_o0_price"]', "")
+        _blur(page)
+        assert _msg(page, "p0_o0_price")  # a size without a price is flagged
+        page.click('label.row-delete:has(input[name="p0_o0_remove"])')
+        assert page.is_hidden('input[name="p0_o0_price"]')  # the row goes away at once
+        assert page.is_checked('input[name="p0_o0_remove"]')  # and is dropped on Save
+        assert _msg(page, "p0_o0_price") == ""  # a row being removed is not checked
+        page.close()
+
+
 @pytest.mark.parametrize("lang", LANGS)
 def test_confirm_with_a_problem_does_not_submit_and_save_still_does(
     browser: Browser, client: TestClient, engine: Engine, lang: str
