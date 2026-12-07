@@ -1,0 +1,14 @@
+{# Three-step bar for the flow pages: Speak, Check, Live. The labels are the existing "How it works"
+   step names, so there is no new wording. current is 1, 2 or 3. #}
+{% macro progress(current) -%}
+<nav class="flow-steps" aria-label="{{ t('home.how_title', lang) }}">
+  <ol>
+    {% for n, key in [(1, 'speak'), (2, 'check'), (3, 'live')] %}
+    <li class="{{ 'is-done' if n < current else ('is-current' if n == current else 'is-next') }}"{% if n == current %} aria-current="step"{% endif %}>
+      <span class="flow-dot" aria-hidden="true">{{ '✓' if n < current else n }}</span>
+      <span class="flow-label">{{ t('home.how_' ~ key, lang) }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+</nav>
+{%- endmacro %}
