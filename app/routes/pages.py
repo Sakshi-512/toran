@@ -3,7 +3,7 @@
 from typing import Any
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from sqlmodel import Session
 from starlette.responses import Response
 
@@ -19,7 +19,7 @@ from app.services.ratelimit import CONTACT_HOURLY_LIMIT, FORM_LIMIT, RateLimited
 from app.services.security import verify_csrf
 from app.services.sites import site_origin
 from app.services.stt import STT_SAMPLES
-from app.templating import render
+from app.templating import STATIC_DIR, render
 
 router = APIRouter()
 
@@ -67,6 +67,26 @@ def home(request: Request) -> Response:
     context = home_context(request)
     context["sent"] = request.query_params.get("sent") == "1"
     return render(request, "app/home.html", context)
+
+
+def _root_icon(name: str, media_type: str) -> Response:
+    return FileResponse(
+        STATIC_DIR / "icons" / name,
+        media_type=media_type,
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
+@router.get("/favicon.ico", include_in_schema=False)
+def favicon_ico() -> Response:
+    """The tab icon for browsers that ask the site root (so /favicon.ico is never a 404)."""
+    return _root_icon("favicon.ico", "image/x-icon")
+
+
+@router.get("/apple-touch-icon.png", include_in_schema=False)
+def apple_touch_icon() -> Response:
+    """The home-screen icon for iPhones and iPads that ask the site root."""
+    return _root_icon("apple-touch-icon.png", "image/png")
 
 
 @router.get("/gallery/{slug}.webp", include_in_schema=False)
