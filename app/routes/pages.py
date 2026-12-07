@@ -81,6 +81,18 @@ def gallery_thumbnail(slug: str) -> Response:
     )
 
 
+@router.get("/gallery/{slug}/photo-{width}.webp", include_in_schema=False)
+def gallery_card_photo(slug: str, width: int) -> Response:
+    """A demo business's own sample photo for its gallery card (demo businesses only)."""
+    with Session(get_engine()) as session:
+        data = showcase.card_photo_bytes(session, slug, width)
+    if data is None:
+        raise AppError("error.not_found", status_code=404)
+    return Response(
+        data, media_type="image/webp", headers={"Cache-Control": "public, max-age=3600"}
+    )
+
+
 @router.get("/demo/agent/{run_id}", include_in_schema=False)
 def demo_agent(run_id: str, request: Request) -> Response:
     """Read-only "how it thinks" for demo businesses (all sample data, real Claude runs)."""

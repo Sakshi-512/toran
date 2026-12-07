@@ -112,9 +112,15 @@
     return "text";
   }
   function cardRemoved(f) {
-    var m = /^p(\d+)_/.exec(f.name);
-    var box = m && form.querySelector('input[name="p' + m[1] + '_remove"]');
-    return !!(box && box.checked);
+    // A product, or one of its size and price rows, that the owner ticked "Remove this" on.
+    var m = /^p(\d+)_(?:o(\d+)_)?/.exec(f.name);
+    if (!m) return false;
+    var names = ["p" + m[1] + "_remove"];
+    if (m[2] !== undefined) names.push("p" + m[1] + "_o" + m[2] + "_remove");
+    return names.some(function (n) {
+      var box = form.querySelector('input[name="' + n + '"]');
+      return !!(box && box.checked);
+    });
   }
   function siblingValue(f, from, to) {
     var other = form.querySelector('[name="' + f.name.replace(from, to) + '"]');
@@ -242,7 +248,13 @@
       f.addEventListener("beforeinput", function (event) {
         // Letters are not taken while typing; digits (Latin or Devanagari), spaces and + - ( ) . are.
         if (event.inputType !== "insertText" || !event.data) return;
-        if (/^[\p{Nd}\s+\-().]+$/u.test(event.data)) return;
+        if (/^[\p{Nd}\s+\-().]+$/u.test(event.data)) {
+          // Typing stops at the limit, as a plain maxlength would (it was taken off so that pasted
+          // text stays whole and gets an error instead). A selection being replaced still types.
+          var limit = Number(f.getAttribute("data-maxlength")) || 0;
+          if (limit && f.selectionStart === f.selectionEnd && chars(f.value) >= limit) event.preventDefault();
+          return;
+        }
         event.preventDefault();
         f.dataset.lettersBlocked = "1";
         var el = node(f, "live-msg");

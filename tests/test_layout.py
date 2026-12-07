@@ -64,6 +64,10 @@ CONTAINERS = ", ".join(
 )
 
 CHECK_JS = (Path(__file__).parent / "layout_check.js").read_text(encoding="utf-8")
+# Full-bleed band: may leave its container but must stay on the screen. Only one, on the home
+# page: the sample sites row, which phones swipe sideways edge to edge (its cards scroll inside it).
+FULL_BLEED = ".home .sample-sites"
+CHECK_ARGS = {"containers": CONTAINERS, "fullBleed": FULL_BLEED}
 
 
 @dataclass
@@ -248,7 +252,7 @@ def _problems(page: Page, url: str, shot: str = "") -> list[str]:
         page.wait_for_load_state("networkidle")
         if folder and shot:
             page.screenshot(path=str(Path(folder) / f"{shot}-{width}.png"), full_page=True)
-        found += [f"{width}px {url}: {p}" for p in page.evaluate(CHECK_JS, CONTAINERS)]
+        found += [f"{width}px {url}: {p}" for p in page.evaluate(CHECK_JS, CHECK_ARGS)]
     return found
 
 
@@ -280,9 +284,12 @@ def test_owner_pages_fit_their_cards(engine: Engine, owner: tuple[Owner, Page]) 
 
 
 def test_public_pages_fit(browser: Browser, engine: Engine) -> None:
-    from tests.test_home import _usage
+    from tests.test_home import _set, _usage
 
     _usage(engine, "ai_checks", 0.04, mock=False)  # shows "Measured on the live system"
+    for slug, name in (("asha-home-bakery", "Asha's Home Bakery"), ("savitri-gruh-udyog", "S")):
+        demo_id, _, _ = _business(engine, slug=slug, is_sample=True, source="seed")
+        _set(engine, demo_id, status="live", display_name=name)  # sample cards, photo and none
     with live_server() as port:
         context = browser.new_context(viewport={"width": WIDTHS[0], "height": HEIGHT})
         page = context.new_page()
@@ -326,7 +333,7 @@ def test_the_check_finds_a_card_overflow(browser: Browser) -> None:
         + "".join(f"<a style='padding:0 40px'>Button {i}</a>" for i in range(4))
         + "</div></section></main>"
     )
-    found = page.evaluate(CHECK_JS, CONTAINERS)
+    found = page.evaluate(CHECK_JS, CHECK_ARGS)
     context.close()
     assert any("sticks out" in p and "section.card" in p for p in found), json.dumps(found)
 
@@ -361,7 +368,7 @@ def test_done_page_fits(browser: Browser, client: Any, engine: Engine, lang: str
             page.set_content(html, wait_until="networkidle")
             assert page.evaluate("document.styleSheets[0].cssRules.length") > 0  # styles loaded
             problems += [
-                f"{width}px done ({lang}): {p}" for p in page.evaluate(CHECK_JS, CONTAINERS)
+                f"{width}px done ({lang}): {p}" for p in page.evaluate(CHECK_JS, CHECK_ARGS)
             ]
         context.close()
     assert not problems, "\n".join(problems[:40])

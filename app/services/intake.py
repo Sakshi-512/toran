@@ -374,6 +374,8 @@ def _product_from_form(
     name = str(form.get(f"p{i}_name", "")).strip()
     options: list[dict[str, Any]] = []
     for j in range(min(_count(form.get(f"p{i}_option_count")), MAX_OPTIONS)):
+        if form.get(f"p{i}_o{j}_remove"):
+            continue  # the owner ticked "Remove this" on this size or price row
         label = str(form.get(f"p{i}_o{j}_label", "")).strip()
         raw = str(form.get(f"p{i}_o{j}_price", "")).strip()
         if not label and not raw:
