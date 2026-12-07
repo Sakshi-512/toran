@@ -459,3 +459,273 @@ button[aria-busy=true] { gap: 10px; cursor: progress; }
 .wait-steps .is-next { color: var(--muted); }
 .wait-steps .is-next::before { content: "○" / ""; }
 .waiting.is-late .waiting-late { font-weight: 700; }
+
+/* ==== Finale polish: owner and flow pages (every page except "/", which stays as submitted). ====
+   Deck palette: ivory page, maroon-to-saffron gradient, gold accents, a beaded toran under the
+   header. Scoped with :where(...) so it adds no specificity. Styling only: no text, order or
+   behaviour changes. */
+:root { --maroon: #4a0e20; --rust: #9a3f1c; --saffron: #e9a83d; --gold: #e9c46a; --ivory: #fbf7f2; --column: 720px; }
+body:has(.score-layout) { --column: 1100px; }
+body:has(.dev-sample) { --column: 1200px; }
+:where(body:not(:has(.home))) { --bg: var(--ivory); --accent: #7a1f22; --heading: var(--maroon); }
+
+/* Header: the same quiet look as the home page: ivory, a hairline, a maroon wordmark, the active
+   language as a maroon pill. The content lines up with the page column. */
+:where(body:not(:has(.home))) .top { margin-bottom: 8px; gap: 4px 16px; border-bottom: 1px solid #e6d6c6;
+  padding: 8px max(16px, calc((100% - var(--column)) / 2 + 16px)); background: var(--ivory); }
+:where(body:not(:has(.home))) a.brand, :where(body:not(:has(.home))) a.brand:visited { color: var(--maroon); font-family: var(--display); font-weight: 400; font-size: 26px; }
+:where(body:not(:has(.home))) .lang.active { background: var(--maroon); color: var(--ivory); border-radius: 999px; }
+
+/* Page: a comfortable centred column on laptops. */
+:where(body:not(:has(.home))) main { max-width: var(--column); padding: 4px 16px 56px; }
+main:has(.start) { max-width: var(--column); }
+:where(body:not(:has(.home))) h1 { font-family: var(--display); font-weight: 400; color: var(--maroon);
+  font-size: clamp(28px, 6.4vw, 36px); line-height: 1.2; margin: 4px 0 12px; }
+@media (min-width: 720px) { :where(body:not(:has(.home))) main { padding: 4px 24px 72px; } }
+
+/* Cards: white, a maroon-to-saffron edge on top, soft shadow. */
+:where(body:not(:has(.home))) .card { border: 1px solid #ecdccd; border-radius: 16px; padding: 18px 18px 16px;
+  background: linear-gradient(90deg, var(--maroon), var(--saffron)) top / 100% 3px no-repeat, #fff;
+  box-shadow: 0 10px 28px rgba(74, 14, 32, .08); }
+.card.questions { background: #fff7ea; }
+.card.danger-zone { border-color: #e6b8b3; }
+:where(body:not(:has(.home))) .card h2 { color: var(--maroon); }
+
+/* Buttons: the main one is a plain maroon; the others are quiet outlines. */
+.button:not(.secondary):not(.danger):not(.disabled) { box-shadow: 0 6px 14px rgba(74, 14, 32, .14); }
+.button:not(.secondary):not(.danger):not(.disabled):hover { background-color: var(--maroon); }
+.button.secondary { border-color: #b98f86; }
+
+/* Progress bar on the flow pages: Speak, Check, Live. */
+.flow-steps ol { list-style: none; display: flex; margin: 0 0 20px; padding: 0; }
+.flow-steps li { flex: 1 1 0; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.flow-steps li + li::before { content: ""; position: absolute; top: 16px; right: 50%; width: 100%; height: 4px; border-radius: 2px; background: #e6d6c6; }
+.flow-steps li.is-done + li::before, .flow-steps li.is-current::before { background: linear-gradient(90deg, var(--maroon), var(--saffron)); }
+.flow-steps li:first-child::before { display: none; }
+.flow-dot { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+  border-radius: 50%; font-weight: 700; background: var(--ivory); color: var(--muted); border: 2px solid #d9c7b2; }
+.flow-steps .is-done .flow-dot { background: var(--maroon); border-color: var(--maroon); color: var(--gold); }
+.flow-steps .is-current .flow-dot { background: var(--maroon); border-color: var(--gold); color: #fff; box-shadow: 0 0 0 4px rgba(233, 196, 106, .45); }
+.flow-label { font-size: 15px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
+.flow-steps .is-current .flow-label { color: var(--maroon); font-weight: 700; }
+/* On phones only the current step shows its name; the others stay available to screen readers. */
+@media (max-width: 599px) {
+  .flow-steps li:not(.is-current) .flow-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* "Check your details": cards at an even rhythm, section labels, and one clear main button. */
+.form.cards { max-width: none; gap: 14px; }
+.form.cards > .card { margin: 0; }
+.form.cards > h2 { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; font-size: 22px; color: var(--maroon); }
+.form.cards > h2::before { content: ""; flex: none; width: 28px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--maroon), var(--saffron)); }
+.form.cards .card > label:not(.check) { color: var(--maroon); }
+.form.cards .card .muted { font-size: 16px; }
+.form.cards .cta-row { display: flex; flex-direction: column-reverse; gap: 12px; margin-top: 10px; }
+.form.cards .cta-row .button { width: 100%; }
+.form.cards .cta-row .button:not(.secondary) { min-height: 60px; font-size: 20px; }
+@media (min-width: 720px) {
+  .form.cards .cta-row { flex-direction: row; justify-content: flex-end; align-items: center; }
+  .form.cards .cta-row .button { width: auto; }
+  .form.cards .cta-row .button:not(.secondary) { padding: 0 36px; }
+}
+
+/* "Details saved": the link and PIN first, the PIN as four boxes, the explanations in one quiet panel. */
+.secret .muted { margin-top: 4px; }
+.secret-value.pin { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 40px; font-weight: 600;
+  line-height: 1.5; letter-spacing: .7em; text-indent: .35em; white-space: nowrap; width: calc(4 * (1ch + .7em)); max-width: 100%; margin: 4px 0 0; color: var(--maroon);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 60' preserveAspectRatio='none'%3E%3Crect x='3' y='4' width='46' height='52' rx='10' fill='%23ffffff' stroke='%23d9c7b2' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") repeat-x 0 50% / calc(1ch + .7em) 100%; }
+.done-notes { background: #fff8ea; border-left: 4px solid var(--saffron); border-radius: 12px; padding: 4px 16px; margin: 16px 0; }
+.done-notes p { margin: 0; padding: 10px 0; font-size: 16px; line-height: 1.5; }
+.done-notes p + p { border-top: 1px solid #f0dfbd; }
+.done-notes ~ p .button { width: 100%; min-height: 60px; font-size: 20px; }
+@media (min-width: 720px) { .done-notes ~ p .button { width: auto; padding: 0 36px; } }
+
+/* "Enter your PIN": the form as one card, the PIN field drawn as four boxes (same field as before). */
+.form:has(.pin-input) { max-width: none; padding: 18px; border: 1px solid #ecdccd; border-radius: 16px; box-shadow: 0 10px 28px rgba(74, 14, 32, .08);
+  background: linear-gradient(90deg, var(--maroon), var(--saffron)) top / 100% 3px no-repeat, #fff; }
+.form:has(.pin-input) label { color: var(--maroon); margin-top: 0; }
+.form:has(.pin-input) .button { justify-self: stretch; min-height: 56px; font-size: 20px; margin-top: 8px; }
+.pin-input { --pin-cell: calc(1ch + .7em);
+  --pin-box: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 60' preserveAspectRatio='none'%3E%3Crect x='3' y='4' width='46' height='52' rx='10' fill='%23ffffff' stroke='%23d9c7b2' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 40px; font-weight: 700; line-height: 1.5;
+  letter-spacing: .7em; box-sizing: content-box; width: calc(4 * var(--pin-cell) + .3em); max-width: 100%; min-height: 0; padding: 0 0 0 .35em;
+  border: 0; border-radius: 0; color: var(--maroon);
+  background: var(--pin-box) 0 50% / var(--pin-cell) 100% no-repeat, var(--pin-box) var(--pin-cell) 50% / var(--pin-cell) 100% no-repeat,
+    var(--pin-box) calc(2 * var(--pin-cell)) 50% / var(--pin-cell) 100% no-repeat, var(--pin-box) calc(3 * var(--pin-cell)) 50% / var(--pin-cell) 100% no-repeat; }
+.pin-input:focus-visible { outline: 3px solid var(--maroon); outline-offset: 4px; border: 0; }
+
+/* Owner page: the Readiness Score as a ring (the arc is the real score; the words stay as they were),
+   and "Make my site live" as the one big action. */
+.score-block { display: flex; align-items: center; gap: 16px; margin: 8px 0 12px; }
+.score-block .score-total { margin: 0; flex: none; }
+.score-block .score-words { min-width: 0; }
+.score-block .score-words p { margin: 0; }
+.score-ring.has-ring { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 112px; height: 112px; }
+.score-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-track, .ring-arc { fill: none; stroke-width: 3.4; }
+.ring-track { stroke: #efe2d3; }
+.ring-arc { stroke-linecap: round; }
+.score-ring.has-ring strong { position: relative; font-family: var(--display); font-weight: 400; font-size: 26px; color: var(--maroon); }
+.primary-action .button { min-height: 64px; font-size: 22px; }
+.action-grid .button { min-height: 44px; font-size: 16px; }
+
+
+/* ---- Home page sample sites: browser-frame cards on a dark maroon band. ----
+   Phones: a row you swipe sideways (snaps to each card, reaching the screen edges). Laptops: a
+   3 x 2 grid. The photo zooms slowly on hover or keyboard focus, only when motion is allowed. */
+.home .samples-band { --band: var(--ink); --muted: #f1e3d3; color: var(--cream); border-top: 0; padding: 48px 0 40px; }
+.home .samples-band h2 { color: var(--cream); margin-bottom: 8px; }
+.home .samples-overline { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--figure);
+  font-size: 14px; font-weight: 700; }
+.home .samples-overline::before { content: ""; flex: none; width: 28px; height: 3px; background: var(--figure); }
+html[lang="en"] .home .samples-overline { text-transform: uppercase; letter-spacing: .12em; }
+.home .samples-intro { color: var(--muted); max-width: 40em; margin: 0; }
+.sample-sites { list-style: none; margin: 28px -16px 0; padding: 4px 16px 20px; display: flex; gap: 16px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-color: #8a4a55 transparent; }
+.sample-site { flex: 0 0 min(82%, 340px); min-width: 0; scroll-snap-align: start; }
+.home .sample-site-link { display: block; height: 100%; color: var(--cream); text-decoration: none; border-radius: 16px; }
+.home .sample-site-link:focus-visible { outline: 3px solid var(--figure); outline-offset: 4px; }
+.browser { background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid rgba(251, 247, 243, .12);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .35); }
+.browser-bar { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px; background: #f6ede3;
+  border-bottom: 1px solid #e5d6ca; }
+.browser-dots { display: flex; gap: 5px; flex: none; }
+.browser-dots i { width: 8px; height: 8px; border-radius: 50%; background: #d9c3b2; }
+.browser-dots i:first-child { background: var(--terracotta); }
+.browser-dots i:nth-child(2) { background: #e2a24a; }
+.browser-url { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 2px 10px; border-radius: 999px; background: #fff; color: var(--home-muted); font-size: 12px; line-height: 18px; }
+.browser-view { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--panel); }
+.browser-view img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.browser-view .photo-tag { position: absolute; left: 10px; bottom: 10px; padding: 2px 8px; border-radius: 6px;
+  background: rgba(31, 26, 23, .74); color: #fff; font-size: 12px; line-height: 18px; }
+/* No photo on purpose (a text-only sample): a warm colour field with the initial, never a fake shop. */
+.browser-blank { display: grid; place-items: center; width: 100%; height: 100%;
+  background: radial-gradient(circle at 25% 20%, var(--cream), var(--panel) 55%, var(--figure) 140%); }
+.browser-blank span { font-family: var(--display); font-size: 72px; line-height: 1; color: var(--ink); }
+.sample-site-text { display: grid; gap: 4px; justify-items: start; padding: 16px 4px 0; }
+.home .sample-site-text h3 { display: block; margin: 4px 0 0; font-family: var(--display); font-weight: 400;
+  font-size: 24px; line-height: 1.25; color: var(--cream); }
+.sample-site-text p { margin: 0; font-size: 16px; line-height: 1.4; }
+.sample-site-area, .sample-site-owner { color: var(--muted); }
+.sample-site-score { color: var(--figure); font-weight: 700; }
+@media (min-width: 900px) {
+  .home .samples-band { padding: 64px 0 56px; }
+  .sample-sites { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 28px; margin: 36px 0 0;
+    padding: 0; overflow: visible; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .browser-view img { transition: transform 1.6s cubic-bezier(.2, .7, .2, 1); }
+  .sample-site-link:hover .browser-view img, .sample-site-link:focus-visible .browser-view img { transform: scale(1.06); }
+}
+
+/* Start page, "Or tell us about your business": a small overline heading, a featured Record card,
+   Upload and Photo side by side, Type across the full width. Same words and fields as before. */
+#own-title { display: flex; align-items: center; gap: 16px; margin: 36px 0 16px; font-family: var(--font); font-weight: 700; font-size: 14px;
+  line-height: 1.4; text-align: center; color: var(--muted); }
+#own-title::before, #own-title::after { content: ""; flex: 1 1 0; height: 1px; background: #e6d6c6; }
+html[lang="en"] #own-title { text-transform: uppercase; letter-spacing: .14em; }
+.start .options { gap: 14px; }
+.start .option { border: 1px solid #ecdccd; border-radius: 16px; box-shadow: 0 6px 18px rgba(74, 14, 32, .05); }
+.start .option-head { min-height: 76px; gap: 16px; }
+.start .option-head .icon { box-sizing: content-box; padding: 12px; border-radius: 12px; background: #f6e8e0; color: var(--maroon); }
+.start .option-head strong { font-size: 19px; }
+/* Record: the featured card, with a round maroon microphone ringed in gold. */
+.start #record { background: linear-gradient(135deg, #fff, #fbefe5); border-color: #e8cfae; }
+.start #record .option-head { min-height: 96px; }
+.start #record .option-head .icon { padding: 18px; border-radius: 50%; background: var(--maroon); color: var(--ivory);
+  box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--gold); }
+.start .option:has(> input:checked) { border-color: var(--maroon); box-shadow: 0 0 0 1px var(--maroon); }
+@media (min-width: 640px) {
+  .start .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .start #record, .start .option:last-child { grid-column: 1 / -1; }
+}
+
+/* Start page: "Before you send" now sits above the options; the Send button follows them. */
+.start .before-send { margin: 4px 0 8px; }
+.start .intake > .send { justify-self: start; margin-top: 4px; min-height: 52px; }
+
+/* Start page, "Try a sample": three calm rows (language, description, a soft play pill) instead of
+   three plain boxes. Same words, same forms, same buttons. */
+.start .try-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 16px 0 8px; }
+.start .try-card { grid-template-rows: none; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: center; padding: 20px 22px;
+  border: 1px solid #ecdccd; border-radius: 18px; box-shadow: 0 6px 18px rgba(74, 14, 32, .05); transition: box-shadow .2s ease, border-color .2s ease; }
+.start .try-card:hover, .start .try-card:focus-within { border-color: #dcc3b4; box-shadow: 0 14px 30px rgba(74, 14, 32, .10); }
+.start .try-card .try-lang { margin: 0; font-size: 30px; line-height: 1.15; color: var(--maroon); }
+.start .try-card p:not(.try-lang) { color: var(--muted); font-size: 17px; line-height: 1.5; }
+.start .try-card button.button:not(.secondary):not(.danger):not(.disabled) { justify-self: start; align-self: center; margin-top: 4px; gap: 12px; min-height: 52px;
+  padding: 0 22px 0 8px; border-radius: 999px; background: #f6e8e0; color: var(--maroon); box-shadow: none; white-space: nowrap; }
+.start .try-card button.button .icon { box-sizing: content-box; padding: 6px; border-radius: 50%; background: var(--maroon); color: #fff; }
+.start .try-card button.button:not(.secondary):not(.danger):not(.disabled):hover { background: var(--maroon); color: #fff; }
+.start .try-card button.button:hover .icon { background: #fff; color: var(--maroon); }
+@media (min-width: 720px) {
+  .start .try-card { grid-template-columns: 140px minmax(0, 1fr) auto; column-gap: 24px; }
+  .start .try-card button.button:not(.secondary):not(.danger):not(.disabled) { margin-top: 0; justify-self: end; }
+}
+
+/* Start page, "Try a sample": a light tint of colour on the rows, so they are not plain white. */
+.start .try-card { background: linear-gradient(100deg, #fff 0%, #fdf4ee 55%, #fae9df 100%); border-color: #efd9ca; }
+.start .try-card:hover, .start .try-card:focus-within { border-color: #e2c3b0; }
+.start .try-card button.button:not(.secondary):not(.danger):not(.disabled) { background: #f5dfd3; }
+
+/* A size or price row's trash icon: one tap hides the row (a hidden tick box behind it records the
+   choice, and the row is dropped when the page is saved). */
+.card .option-row { grid-template-columns: minmax(0, 1fr) 120px 44px; align-items: center; }
+.row-delete { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px;
+  color: var(--muted); cursor: pointer; }
+.row-delete:hover { background: #f6e8e0; color: var(--error); }
+.row-delete:has(input:focus-visible) { outline: var(--ring); outline-offset: var(--ring-offset); }
+main .row-delete input[type=checkbox] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.option-row:has(.row-delete input:checked) { display: none; }
+
+/* Owner page, "Your photos": each photo is a tidy card, the selector and Save on one line, Delete
+   a quiet full-width button underneath. */
+.photo-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+.photo-grid figure { margin: 0; display: grid; gap: 12px; align-content: start; padding: 12px; border: 1px solid #ecdccd; border-radius: 16px; background: #fff; }
+.photo-grid img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+.photo-grid figcaption { display: grid; gap: 10px; }
+.photo-grid figcaption > strong { color: var(--maroon); }
+.photo-grid figcaption form { display: grid; gap: 8px; }
+.photo-grid figcaption form:has(select) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.photo-grid figcaption form:has(select) label { grid-column: 1 / -1; font-weight: 700; margin: 0; }
+.photo-grid figcaption .button { width: 100%; min-height: 44px; margin: 0; }
+.photo-grid figcaption form:has(select) .button { width: auto; padding: 0 20px; }
+.photo-grid figcaption form:not(:has(select)) .button[value="delete"] { color: var(--error); border-color: #e3b9b4; }
+
+/* Home page, "Try it in 3 languages": the same calm tinted rows as the Start page (this section only). */
+.home #try .try-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 20px 0 8px; }
+.home #try .try-card { grid-template-rows: none; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: center; padding: 20px 24px;
+  background: linear-gradient(100deg, #fff 0%, #fdf4ee 55%, #fae9df 100%); border: 1px solid #efd9ca; border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(74, 20, 32, .05); transition: box-shadow .2s ease, border-color .2s ease; }
+.home #try .try-card:hover, .home #try .try-card:focus-within { border-color: #e2c3b0; box-shadow: 0 14px 30px rgba(74, 20, 32, .10); }
+.home #try .try-card .try-lang { margin: 0; font-size: 30px; line-height: 1.15; color: var(--ink); }
+.home #try .try-card p:not(.try-lang) { color: var(--home-muted); font-size: 17px; line-height: 1.5; }
+.home #try .try-card button.button:not(.secondary):not(.danger):not(.disabled) { justify-self: start; align-self: center; margin-top: 4px; gap: 12px; min-height: 52px;
+  padding: 0 22px 0 8px; border-radius: 999px; background: #f4dccb; color: var(--ink); box-shadow: none; white-space: nowrap; }
+.home #try .try-card button.button .icon { box-sizing: content-box; padding: 6px; border-radius: 50%; background: var(--ink); color: #fff; }
+.home #try .try-card button.button:not(.secondary):not(.danger):not(.disabled):hover { background: var(--ink); color: #fff; }
+.home #try .try-card button.button:hover .icon { background: #fff; color: var(--ink); }
+@media (min-width: 720px) {
+  .home #try .try-card { grid-template-columns: 150px minmax(0, 1fr) auto; column-gap: 28px; }
+  .home #try .try-card button.button:not(.secondary):not(.danger):not(.disabled) { margin-top: 0; justify-self: end; }
+}
+
+/* Home page, "How it works": a timeline instead of four boxes. Numbered circles joined by a thin
+   line, the text underneath, only the last step (Go live) filled. Vertical below 960px. */
+.home .how-band .how-step, .home .how-band .how-step:last-child { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 0;
+  align-content: start; gap: 6px; color: var(--home-text); position: relative; }
+.home .how-band .how { gap: 32px; }
+.home .how-band .how-icon { display: none; }
+.home .how-band .how-step::before { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; margin-bottom: 10px;
+  border: 1.5px solid var(--terracotta); background: var(--sand); color: var(--terracotta); font-size: 28px; line-height: 1; position: relative; z-index: 1; }
+.home .how-band .how-step:last-child::before { background: var(--ink); border-color: var(--ink); color: #fff; }
+.home .how-band .how-step h3, .home .how-band .how-step:last-child h3 { color: var(--ink); }
+.home .how-band .how-step p, .home .how-band .how-step:last-child p { color: var(--home-muted); }
+.home .how-band .how-step:not(:last-child)::after { content: ""; position: absolute; top: 28px; left: 68px; right: -20px; height: 1px; background: #d9b9a6; }
+@media (max-width: 959px) {
+  .home .how-band .how { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .home .how-band .how-step, .home .how-band .how-step:last-child { padding: 0 0 28px 76px; min-height: 56px; }
+  .home .how-band .how-step:last-child { padding-bottom: 0; }
+  .home .how-band .how-step::before { position: absolute; left: 0; top: 0; margin: 0; }
+  .home .how-band .how-step:not(:last-child)::after { left: 28px; right: auto; top: 64px; bottom: 8px; width: 1px; height: auto; }
+}
