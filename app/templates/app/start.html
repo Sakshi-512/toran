@@ -1,8 +1,10 @@
 {% extends "app/base.html" %}
 {% from "app/_icons.html" import icon %}
+{% from "app/_progress.html" import progress with context %}
 {% block title %}{{ t('start.title', lang) }} · {{ app_name }}{% endblock %}
 {% block content %}
 <div class="start">
+{{ progress(1) }}
 <p class="back"><a class="back-link" href="/"><span aria-hidden="true">←</span> <span class="back-word">{{ t('nav.back', lang) }}</span></a></p>
 <h1>{{ t('start.title', lang) }}</h1>
 <p>{{ t('start.intro', lang) }}</p>
@@ -26,9 +28,18 @@
 </section>
 
 <section aria-labelledby="own-title" id="options">
-  <h2 id="own-title">{{ t('start.own_title', lang) }}</h2>
   <form class="intake" method="post" action="/start" enctype="multipart/form-data" id="intake-form">
     <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token(request) }}">
+    <div class="before-send">
+      <h3>{{ t('start.before_send', lang) }}</h3>
+      <label for="language">{{ t('start.language', lang) }}</label>
+      <select id="language" name="language">
+        {% for code in LANGUAGES %}<option value="{{ code }}"{% if code == lang %} selected{% endif %}>{{ t('lang.' ~ code, lang) }}</option>{% endfor %}
+      </select>
+      <label class="check"><input type="checkbox" name="consent" value="yes" required> <span>{{ t('intake.consent', lang) }}</span></label>
+      <label class="check"><input type="checkbox" name="keep_input" value="yes"> <span>{{ t('intake.keep_input', lang) }}</span></label>
+    </div>
+    <h2 id="own-title">{{ t('start.own_title', lang) }}</h2>
     <div class="options">
       <div class="option" id="record">
         <input type="radio" name="source" value="voice" id="opt-record"{% if option == 'record' %} checked{% endif %}>
@@ -61,17 +72,7 @@
         </div>
       </div>
     </div>
-
-    <div class="before-send">
-      <h3>{{ t('start.before_send', lang) }}</h3>
-      <label for="language">{{ t('start.language', lang) }}</label>
-      <select id="language" name="language">
-        {% for code in LANGUAGES %}<option value="{{ code }}"{% if code == lang %} selected{% endif %}>{{ t('lang.' ~ code, lang) }}</option>{% endfor %}
-      </select>
-      <label class="check"><input type="checkbox" name="consent" value="yes" required> <span>{{ t('intake.consent', lang) }}</span></label>
-      <label class="check"><input type="checkbox" name="keep_input" value="yes"> <span>{{ t('intake.keep_input', lang) }}</span></label>
-      <button class="button send" type="submit" data-once="{{ t('busy.sending', lang) }}">{{ t('start.send', lang) }}</button>
-    </div>
+    <button class="button send" type="submit" data-once="{{ t('busy.sending', lang) }}">{{ t('start.send', lang) }}</button>
   </form>
 </section>
 </div>

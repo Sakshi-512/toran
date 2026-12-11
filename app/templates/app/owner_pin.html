@@ -1,6 +1,8 @@
 {% extends "app/base.html" %}
+{% from "app/_progress.html" import progress with context %}
 {% block title %}{{ t('owner.pin_title', lang) }} · {{ app_name }}{% endblock %}
 {% block content %}
+{{ progress(3) }}
 <h1>{{ t('owner.pin_title', lang) }}</h1>
 <p>{{ t('owner.pin_intro', lang) }}</p>
 {% if wait_seconds %}{% include "app/_wait_notice.html" %}{% endif %}

@@ -1,0 +1,23 @@
+{% set host = site_url(b.slug).split('://')[-1].rstrip('/') %}
+<li class="sample-site">
+  <a class="sample-site-link" href="{{ site_url(b.slug) }}">
+    <div class="browser">
+      <div class="browser-bar" aria-hidden="true"><span class="browser-dots"><i></i><i></i><i></i></span><span class="browser-url">{{ host }}</span></div>
+      <div class="browser-view">
+      {% if b.photo %}
+      <img src="/gallery/{{ b.slug }}/photo-{{ b.photo.sources[0][0] }}.webp"{% if b.photo.sources|length > 1 %} srcset="{% for slot, w in b.photo.sources %}/gallery/{{ b.slug }}/photo-{{ slot }}.webp {{ w }}w{% if not loop.last %}, {% endif %}{% endfor %}" sizes="(min-width: 900px) 340px, 80vw"{% endif %} width="{{ b.photo.width }}" height="{{ b.photo.height }}" loading="lazy" decoding="async" alt="{{ t('home.card_illustrative_alt' if b.photo.label == 'illustrative' else 'site.sample_photo_alt', lang, subject=b.name, name=b.name) }}">
+      <span class="photo-tag" aria-hidden="true">{{ t('home.illustrative_image' if b.photo.label == 'illustrative' else 'site.sample_photo_label', lang) }}</span>
+      {% else %}
+      <span class="browser-blank" aria-hidden="true"><span>{{ b.name[:1] }}</span></span>
+      {% endif %}
+      </div>
+    </div>
+    <div class="sample-site-text">
+      <span class="sample-badge">{{ t('label.sample', lang) }}</span>
+      <h3>{{ b.name }}</h3>
+      {% if b.area %}<p class="sample-site-area">{{ b.area }}</p>{% endif %}
+      {% if b.owner %}<p class="sample-site-owner">{{ t('home.fictional_owner', lang, name=b.owner) }}</p>{% endif %}
+      {% if b.score is not none %}<p class="sample-site-score">{{ t('home.score', lang, n=b.score) }}</p>{% endif %}
+    </div>
+  </a>
+</li>

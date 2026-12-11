@@ -1,7 +1,9 @@
 {% extends "app/base.html" %}
+{% from "app/_progress.html" import progress with context %}
 {% block title %}{{ t('confirm.title', lang) }} · {{ app_name }}{% endblock %}
 {% macro err(name) %}{% if errors.get(name) %}<p class="field-error" role="alert">{{ t(errors[name], lang) }}</p>{% endif %}{% endmacro %}
 {% block content %}
+{{ progress(2) }}
 <p class="back"><a class="back-link" href="/start"><span aria-hidden="true">←</span> <span class="back-word">{{ t('nav.back', lang) }}</span></a></p>
 <h1>{{ t('confirm.title', lang) }}</h1>
 <p>{{ t('confirm.intro', lang) }}</p>
@@ -29,7 +31,7 @@
     <select id="f-type" name="business_type">{% for k in ('bakery','tailoring','tuition','mehendi','beauty','other') %}<option value="{{ k }}"{% if draft.business_type == k %} selected{% endif %}>{{ t('confirm.type.' ~ k, lang) }}</option>{% endfor %}</select></section>
 
   <section class="card"><label for="f-phone">{{ t('confirm.phone', lang) }}</label>
-    <input id="f-phone" name="phone" value="{{ draft.phone }}" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" enterkeyhint="next">{{ err('phone') }}
+    <input id="f-phone" name="phone" value="{{ draft.phone }}" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" enterkeyhint="next">{{ err('phone') }}
     {% if not draft.phone %}
     {% if sample %}<p class="muted">{{ t('phone.sample_note', lang) }}</p>
     {% else %}

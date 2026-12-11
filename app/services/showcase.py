@@ -24,6 +24,8 @@ from app.services.accuracy import accuracy
 from app.services.address_guard import looks_like_address
 from app.services.i18n import SUPPORTED
 from app.services.publish import latest_profile
+from app.services.samples import PhotoLabel, get_sample
+from app.services.site_images import WIDTHS, prepare_photo
 
 MIN_REAL_FOR_ACCURACY = 2
 IST = ZoneInfo("Asia/Kolkata")
@@ -219,14 +221,26 @@ def latest_demo_run(session: Session) -> AgentRun | None:
 
 
 @dataclass(frozen=True)
+class CardPhoto:
+    """A demo business's own photo on its gallery card (served by /gallery/<slug>/photo-*)."""
+
+    width: int
+    height: int
+    sources: tuple[tuple[int, int], ...]  # (size in the address, real width), smallest first
+    label: PhotoLabel
+
+
+@dataclass(frozen=True)
 class GalleryItem:
-    """One business card in the gallery."""
+    """One business card in the gallery. owner and photo are set for demo businesses only."""
 
     slug: str
     name: str
     area: str
     score: int | None
     has_thumb: bool
+    owner: str = ""
+    photo: CardPhoto | None = None
 
 
 def in_gallery(business: Business) -> bool:
@@ -256,12 +270,15 @@ def gallery(session: Session) -> tuple[list[GalleryItem], list[GalleryItem]]:
         version = latest_profile(session, business.id)
         area = str((version.profile if version else {}).get("area", ""))
         run = _latest_live_run(session, business.id)
+        sample = get_sample(business.slug) if business.is_sample else None
         item = GalleryItem(
             slug=business.slug,
             name=business.display_name,
             area="" if looks_like_address(area) else area,
             score=run.total if run and not run.pending_points else None,
             has_thumb=bool(run and run.screenshot_path),
+            owner=sample.owner_name if sample else "",
+            photo=_card_photo(business.slug),
         )
         (demo if business.is_sample else real).append(item)
     for items in (real, demo):
@@ -292,3 +309,39 @@ def _thumb(path: Path, _mtime: float) -> bytes:
         out = io.BytesIO()
         top.save(out, format="WEBP", quality=THUMB_QUALITY, method=4)
     return out.getvalue()
+
+
+def _sample_photo_files(slug: str) -> tuple[CardPhoto, dict[int, bytes]] | None:
+    """A sample's own photo as resized WebP files by width, or None if it has none.
+
+    The photo comes from the sample file (tests/fixtures/profiles): its card-only "card_photo"
+    if set, else its hero photo. Swapping either, or its label, changes the card with no code
+    change.
+    """
+    sample = get_sample(slug)
+    chosen = sample.gallery_photo if sample else None
+    if chosen is None:
+        return None
+    source, label = chosen
+    ref, files = prepare_photo(source, f"card-{slug}")
+    # The address uses the standard size slot (480, 960); the real width can be smaller when the
+    # photo itself is narrow, so the two are kept apart.
+    by_slot = {slot: files[path] for slot, (path, _) in zip(WIDTHS, ref.srcset, strict=False)}
+    sources = tuple((slot, real) for slot, (_, real) in zip(WIDTHS, ref.srcset, strict=False))
+    return CardPhoto(ref.width, ref.height, sources, label), by_slot
+
+
+def _card_photo(slug: str) -> CardPhoto | None:
+    found = _sample_photo_files(slug)
+    return found[0] if found else None
+
+
+def card_photo_bytes(session: Session, slug: str, width: int) -> bytes | None:
+    """One width of a demo business's card photo; None unless it is shown in the gallery."""
+    if width not in WIDTHS:
+        return None
+    business = session.exec(select(Business).where(Business.slug == slug)).first()
+    if business is None or not business.is_sample or not in_gallery(business):
+        return None
+    found = _sample_photo_files(slug)
+    return found[1].get(width) if found else None

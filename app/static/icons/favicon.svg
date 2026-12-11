@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Toran">
+<rect width="64" height="64" rx="14" fill="#4A0E20"/>
+<rect x="8" y="12" width="48" height="4" rx="2" fill="#FBF7F2"/>
+<g stroke="#FBF7F2" stroke-width="2.5" stroke-linecap="round">
+<line x1="16" y1="16" x2="16" y2="26"/><line x1="32" y1="16" x2="32" y2="36"/><line x1="48" y1="16" x2="48" y2="26"/>
+</g>
+<circle cx="16" cy="31" r="5.5" fill="#E9C46A"/><circle cx="32" cy="41" r="7" fill="#E9A83D"/><circle cx="48" cy="31" r="5.5" fill="#E9C46A"/>
+<path d="M16 37c4 2 4 8 0 12-4-4-4-10 0-12z" fill="#4FA37A"/><path d="M32 49c5 2 5 9 0 14-5-5-5-12 0-14z" fill="#4FA37A"/><path d="M48 37c4 2 4 8 0 12-4-4-4-10 0-12z" fill="#4FA37A"/>
+</svg>

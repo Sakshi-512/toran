@@ -538,7 +538,7 @@ stored, how long, and the right to delete). Please read them first.
 | `domains.intro` | Toran can suggest short web addresses for your business and check with GoDaddy which ones are free. | Toran आपके व्यवसाय के लिए छोटे वेब पते सुझाता है और GoDaddy से पता करता है कि कौन-से खाली हैं। | Toran तुमच्या व्यवसायासाठी छोटे वेब पत्ते सुचवतो आणि त्यातले कोणते मोकळे आहेत ते GoDaddy कडून तपासतो. |  |
 | `domains.find` | Show me web addresses | वेब पते दिखाइए | मला वेब पत्ते दाखवा |  |
 | `domains.checking` | Checking web addresses with GoDaddy… | GoDaddy से वेब पते जाँचे जा रहे हैं… | GoDaddy कडून वेब पत्ते तपासत आहोत… |  |
-| `domains.intro_found` | These are free right now. Prices are for the first year. | ये अभी खाली हैं। दाम पहले साल के हैं। | हे आत्ता मोकळे आहेत. दर पहिल्या वर्षाचे आहेत. |  |
+| `domains.intro_found` | These names are available to register. The price shown is for the first year. | ये अभी खाली हैं। दाम पहले साल के हैं। | हे आत्ता मोकळे आहेत. दर पहिल्या वर्षाचे आहेत. |  |
 | `domains.price` | ${usd} (about ₹{inr}) | ${usd} (लगभग ₹{inr}) | ${usd} (सुमारे ₹{inr}) |  |
 | `domains.before_tax` | price before tax | टैक्स से पहले का दाम | करापूर्वीचा दर |  |
 | `domains.want` | I want this one | मुझे यह चाहिए | मला हा हवा आहे |  |

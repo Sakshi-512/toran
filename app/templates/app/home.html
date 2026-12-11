@@ -102,17 +102,21 @@
 </section>
 {% endif %}
 
-{% if real_businesses or demo_businesses %}
+{% if real_businesses %}
 <section class="home-section" aria-labelledby="gallery-title">
   <h2 id="gallery-title">{{ t('home.gallery_title', lang) }}</h2>
-  {% if real_businesses %}
   <ul class="gallery">{% for b in real_businesses %}{% include "app/_gallery_card.html" %}{% endfor %}</ul>
-  {% endif %}
-  {% if demo_businesses %}
-  <h3 class="demo-title">{{ t('home.demo_title', lang) }}</h3>
-  <p class="muted">{{ t('home.demo_intro', lang) }}</p>
-  <ul class="gallery">{% for b in demo_businesses %}{% set demo = True %}{% include "app/_gallery_card.html" %}{% endfor %}</ul>
-  {% endif %}
+</section>
+{% endif %}
+
+{% if demo_businesses %}
+{# Sample sites: every card is marked Sample, names a fictional owner, and shows the sample's own
+   photo with its label (from the sample file, so photos can be swapped without code changes). #}
+<section class="home-section home-band samples-band" aria-labelledby="samples-title">
+  {% if not real_businesses %}<p class="samples-overline">{{ t('home.gallery_title', lang) }}</p>{% endif %}
+  <h2 id="samples-title">{{ t('home.demo_title', lang) }}</h2>
+  <p class="samples-intro">{{ t('home.demo_intro', lang) }}</p>
+  <ul class="sample-sites">{% for b in demo_businesses %}{% include "app/_sample_site_card.html" %}{% endfor %}</ul>
 </section>
 {% endif %}
 

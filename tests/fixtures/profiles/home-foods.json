@@ -2,6 +2,7 @@
   "is_sample": true,
   "slug": "savitri-gruh-udyog",
   "display_name": "Savitri Gruh Udyog",
+  "owner_name": "Savitri",
   "theme": "warm",
   "photos": [],
   "profile": {
@@ -63,5 +64,9 @@
     "lead_time": "1 day",
     "phone": "+919000000006",
     "missing": []
+  },
+  "card_photo": {
+    "sample_photo": "masala.jpg",
+    "label": "sample"
   }
 }

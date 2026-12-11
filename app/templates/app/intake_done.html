@@ -1,6 +1,8 @@
 {% extends "app/base.html" %}
+{% from "app/_progress.html" import progress with context %}
 {% block title %}{{ t('done.title', lang) }} · {{ app_name }}{% endblock %}
 {% block content %}
+{{ progress(3) }}
 <h1>{{ t('done.title', lang) }}</h1>
 <p>{{ t('done.intro', lang) }}</p>
 <section class="card secret">
@@ -9,11 +11,13 @@
   <p class="muted">{{ t('done.pin', lang) }}</p>
   <p class="secret-value pin">{{ pin }}</p>
 </section>
+<div class="done-notes">
 <p>{{ t('done.save_hint', lang) }}</p>
 <p>{{ t('done.what_for', lang) }}</p>
 <p>{{ t('done.private', lang) }}</p>
 <p>{% if contact_email %}{{ t('done.lost', lang, email=contact_email) }}{% else %}{{ t('done.lost_no_email', lang) }}{% endif %}</p>
 {% if is_sample %}<p class="muted">{{ t('done.sample', lang) }}</p>{% endif %}
+</div>
 <p>{{ t('done.next', lang) }}</p>
 <p><a class="button" href="{{ link }}">{{ t('done.open', lang) }}</a></p>
 {% endblock %}
