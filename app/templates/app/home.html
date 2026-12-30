@@ -27,6 +27,22 @@
   </figure>
 </section>
 
+{# Slim moving strip of the trades Toran makes websites for (each one is a sample site or a
+   supported business type). CSS only: paused by hover, focus or the pause control, and static
+   when the visitor asks for reduced motion. The four extra copies of the list only make the
+   full-width loop seamless on wide screens, so screen readers skip them. #}
+{% set trade_keys = ['home.trade_bakery', 'home.trade_mehendi', 'home.trade_tailoring', 'home.trade_tuition', 'home.trade_beauty', 'home.trade_foods'] %}
+<section class="ticker" aria-label="{{ t('home.ticker_label', lang, app_name=app_name) }}">
+  <div class="ticker-window">
+    <div class="ticker-track">
+      {% for copy in range(5) %}<ul class="ticker-list"{% if copy %} aria-hidden="true"{% endif %}>{% for key in trade_keys %}<li>{{ t(key, lang) }}</li>{% endfor %}</ul>
+      {% endfor %}
+    </div>
+  </div>
+  <input class="ticker-toggle" type="checkbox" id="ticker-pause">
+  <label class="ticker-pause" for="ticker-pause"><span class="visually-hidden">{{ t('home.ticker_pause', lang) }}</span></label>
+</section>
+
 {% if stats.any or stats.facts_any %}
 <section class="home-section home-band measured proof-band" aria-labelledby="{{ 'measured-title' if stats.any else 'facts-title' }}">
   {% if stats.any %}

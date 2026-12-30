@@ -66,7 +66,7 @@ CONTAINERS = ", ".join(
 CHECK_JS = (Path(__file__).parent / "layout_check.js").read_text(encoding="utf-8")
 # Full-bleed band: may leave its container but must stay on the screen. Only one, on the home
 # page: the sample sites row, which phones swipe sideways edge to edge (its cards scroll inside it).
-FULL_BLEED = ".home .sample-sites"
+FULL_BLEED = ".home .sample-sites, .ticker"
 CHECK_ARGS = {"containers": CONTAINERS, "fullBleed": FULL_BLEED}
 
 

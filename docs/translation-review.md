@@ -54,6 +54,14 @@ stored, how long, and the right to delete). Please read them first.
 | `home.hero_open` | Open this sample website | यह नमूना वेबसाइट खोलें | ही नमुना वेबसाइट उघडा |  |
 | `home.hero_alt` | A phone showing the website Toran made for Asha's Home Bakery, a sample business: the cake photo, the order button and the delivery areas. | एक फ़ोन जिस पर Toran की बनाई आशा होम बेकरी (नमूना व्यवसाय) की वेबसाइट है: केक की फ़ोटो, ऑर्डर बटन और डिलीवरी के इलाक़े। | एक फोन ज्यावर Toran ने बनवलेली आशा होम बेकरी (नमुना व्यवसाय) ची वेबसाइट आहे: केकचा फोटो, ऑर्डर बटण आणि डिलिव्हरीचे भाग. |  |
 | `home.hero_caption` | A real website made by Toran for a demo bakery. | Toran की बनाई एक असली वेबसाइट, एक डेमो बेकरी के लिए | Asha's Home Bakery साठी Toran ने तयार केलेली वेबसाइट. हा एक डेमो व्यवसाय आहे. |  |
+| `home.ticker_label` | Businesses {app_name} makes websites for | वे व्यवसाय जिनके लिए {app_name} वेबसाइट बनाता है | {app_name} ज्या व्यवसायांसाठी वेबसाइट बनवतं |  |
+| `home.ticker_pause` | Pause the moving text | चलता हुआ टेक्स्ट रोकें | सरकणारा मजकूर थांबवा |  |
+| `home.trade_bakery` | Home bakery | होम बेकरी | होम बेकरी |  |
+| `home.trade_mehendi` | Bridal mehendi | दुल्हन की मेहंदी | वधूची मेहंदी |  |
+| `home.trade_tailoring` | Tailoring and alterations | सिलाई और अल्टरेशन | शिवणकाम आणि अल्टरेशन |  |
+| `home.trade_tuition` | Tuition classes | ट्यूशन क्लास | शिकवणी वर्ग |  |
+| `home.trade_beauty` | Beauty parlour | ब्यूटी पार्लर | ब्युटी पार्लर |  |
+| `home.trade_foods` | Homemade foods | घर का बना खाना | घरगुती पदार्थ |  |
 | `home.how_title` | How it works | Toran कैसे काम करता है? | Toran कसं काम करतं? |  |
 | `home.how_speak` | Speak | अपने कारोबार के बारे में बताइए | तुमच्या व्यवसायाबद्दल सांगा |  |
 | `home.how_speak_text` | Talk about your business for a minute, send a photo of your price list, or type. | एक मिनट का वॉइस नोट भेजें, अपनी रेट लिस्ट की फ़ोटो भेजें या सारी जानकारी टाइप करें। | एक मिनिट तुमच्या व्यवसायाबद्दल बोला, दरपत्रकाचा फोटो पाठवा किंवा माहिती टाइप करा. |  |
